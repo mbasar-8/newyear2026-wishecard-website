@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>live server with mbasar_01</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+  <style>
+    body { background: linear-gradient(to right, #0d0d0d, #1a1a1a); color: #fff; }
+
+    .hero { padding: 120px 0; background: url('https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat; position: relative; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+    .hero-content { position: relative; z-index: 2; }
+
+    .greet-card { background: #111; border-radius: 12px; padding: 20px; }
+
+    #generatedCard {
+      padding: 25px;
+      border-radius: 12px;
+      color: #fff;
+      text-shadow: 1px 1px 3px #000;
+      min-height: 300px;
+      position: relative;
+    }
+    #overlay-bg {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.45);
+      border-radius: 12px;
+    }
+    #cardContent { position: relative; z-index: 2; }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark navbar-expand-lg bg-dark fixed-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">
+      <img src="pictures/My_logo.jpg" height="45" alt="Logo">
+    </a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#hero">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#quotes">Wish</a></li>
+        <li class="nav-item"><a class="nav-link" href="#create">Create Card</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="container text-center hero-content" data-aos="fade-up">
+    <h1 class="display-3 fw-bold">Happy New Year 2026 🎆</h1>
+    <p class="lead">নতুন বছর তোমার জীবনে নিয়ে আসুক সুখ, শান্তি আর সফলতা।</p>
+    <a href="#create" class="btn btn-warning btn-lg mt-3">Create Your Greeting</a>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="py-5" id="quotes">
+  <div class="container">
+    <h2 class="text-center mb-4">✨Best Wishes for You✨</h2>
+
+    <div class="row g-4">
+      <div class="col-md-4"><div class="card text-dark h-100"><div class="card-body">
+        <p>✨May this New Year bring you endless joy, love, and success. Happy New Year💕</p>
+      </div></div></div>
+
+      <div class="col-md-4"><div class="card text-dark h-100"><div class="card-body">
+        <p>🌟New beginnings, new hopes, new adventures. Wishing you a magical New Year💝</p>
+      </div></div></div>
+
+      <div class="col-md-4"><div class="card text-dark h-100"><div class="card-body">
+        <p>💫Cheers to health, happiness, and all the wonderful moments in 2026💞</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GREETING -->
+<section class="py-5 bg-dark" id="create">
+  <div class="container">
+    <h2 class="text-center mb-4">🎁 Accept Your New Year Greeting 😊</h2>
+
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="greet-card text-center">
+          <label class="form-label">Enter Your Name</label>
+          <input id="uname" type="text" class="form-control mb-3" placeholder="Your Name…">
+
+          <label class="form-label">Choose Your Beautiful Picture (optional)</label>
+          <input id="userImg" type="file" accept="image/*" class="form-control mb-3">
+
+          <button class="btn btn-warning w-100" onclick="generateCard()">Generate Greeting</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center mt-4">
+      <div class="col-md-6 text-center">
+        <div id="output"></div>
+        <button id="downloadBtn" class="btn btn-success mt-3 d-none" onclick="downloadCard()">Download</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-4 text-center text-white bg-black">
+  <p class="mb-0">© 2026 New Year Greetings | Developed with ❤ by M Basar</p>
+</footer>
+
+<script>
+const DEFAULT_BG = "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80";
+
+let wishes = [
+  "নতুন বছর তোমার জীবনে নিয়ে আসুক অফুরন্ত সফলতা।",
+"২০২৬ হোক তোমার স্বপ্ন পূরণের বছর।",
+"তোমার প্রতিটি দিন সুখ আর শান্তিতে ভরে উঠুক।",
+"নতুন বছর তোমার জন্য নিয়ে আসুক নতুন আশা।",
+"তোমার জীবনে আসুক অগণিত অর্জন।",
+"তোমার হাসি আরও উজ্জ্বল হোক।",
+"প্রতিটি দিন হোক সম্ভাবনায় ভরা।",
+"তোমার মন হোক শান্তিতে পূর্ণ।",
+"তোমার সাফল্য বহুগুণে বাড়ুক।",
+"নতুন আলো তোমার পথ দেখাক।",
+"তোমার পরিশ্রম সফলতায় রূপ নিক।",
+"এই বছর হোক তোমার জীবনের মোড় ঘোরানো সময়।",
+"তোমার স্বপ্নগুলো পূরণ হোক।",
+"নতুন বছর তোমার মুখে হাসি ফোটাক।",
+"তোমার মনোঃকামনা পূরণ হোক।",
+"তোমার প্রতিটি লক্ষ্য পূরণ হোক।",
+"তোমার জীবন হোক ভালোবাসায় ভরা।",
+"প্রতিটি দিন হোক আনন্দময়।",
+"এই বছর তোমার জন্য হোক বিশেষ।",
+"সাফল্য ও আনন্দে ভরে উঠুক তোমার পথচলা।",
+"নতুন বছরে আসুক তোমার জন্য নতুন সম্ভাবনা।",
+"তোমার জীবন হোক রঙিন।",
+"তোমার স্বপ্ন বাস্তব হোক।",
+"বছরের প্রতিটি দিন হোক তোমার হাসি আর ভালোবাসায় ভরা।",
+"নতুন বছর হোক তোমার স্বপ্ন পূরণের, আনন্দের ও অমলিন ভালোবাসার।",
+"জীবনের প্রতিটি মুহূর্ত হোক চন্দ্রময় আলোয় আলোকিত।",
+"নতুন বছরের প্রতিটি সকাল হোক আশার বার্তা।",
+"সুখ, শান্তি আর ভালোবাসা যেন তোমার সঙ্গে অবিরাম থাকে।",
+"পুরনো সব দুঃখকে রেখে নতুন আনন্দের পথে এগিয়ে যাও।",
+"নতুন বছরের প্রতিটি রাত্রি হোক স্বপ্নের সোনালী ছোঁয়া।",
+"নতুন বছর হোক প্রেমের, স্নেহের, এবং আশার বার্তায় ভরা।",
+"হাসি আর আনন্দে ভরে যাক তোমার নতুন বছরের প্রতিটি দিন।",
+"নতুন বছর হোক তোমার জীবনের সেরা অধ্যায়।",
+"জীবন হোক রঙিন, মন হোক প্রফুল্ল, বছর হোক আশাব্যঞ্জক।",
+"তোমার প্রতিটি দিন হোক চাঁদের আলোয় আলোকিত।",
+"নতুন বছরের প্রতিটি মুহূর্ত হোক প্রেমময় ও রহস্যময়।",
+"তোমার জীবনের আগের সব দুঃখ ভুলে নতুন আশার সঞ্চার হোক।",
+"নতুন বছর হোক সুখের, হাসির, ও অনন্ত ভালোবাসায় ভরা।",
+"প্রতিটি সকাল হোক নতুন সম্ভাবনার সূচনা।",
+"প্রেম, শান্তি, এবং সুখ যেন তোমার জীবনে অটল থাকে।",
+"নতুন বছরের প্রতিটি দিন হোক তোমার জীবনের নতুন কাহিনী।",
+"প্রতিটি রাত হোক চাঁদের আলোয় ভরা, প্রতিটি দিন হোক আনন্দে ভরা।",
+"নতুন বছর হোক চমকপ্রদ, আশ্চর্য, আর স্নেহময়।",
+"জীবনের প্রতিটি মুহূর্ত হোক রঙিন, চমৎকার, আর প্রিয়জনের সাথে।",
+"নতুন বছরের প্রতিটি দিন হোক আনন্দময় ও রহস্যময়।",
+"হাসি, ভালোবাসা, এবং সাফল্য যেন তোমার পথচলা আলোকিত করে।",
+"নতুন বছর হোক শান্তির, প্রেমের, আর স্বপ্ন পূরণের উৎস।",
+"প্রতিটি মুহূর্ত হোক চন্দ্রময় আলোয় ভরা।",
+"নতুন বছর হোক আশার, আনন্দের, এবং সুখের বার্তা।",
+"জীবন হোক সোনালী, মন হোক প্রফুল্ল, নতুন বছর হোক অসাধারণ।",
+"নতুন বছরের প্রতিটি দিন হোক স্নেহ ও ভালোবাসায় ভরা।",
+"প্রতিটি রাত হোক চাঁদের আলোয় আলোকিত, প্রতিটি দিন হোক হাসিতে ভরা।",
+"নতুন বছর হোক নতুন গল্পের, নতুন স্বপ্নের, এবং নতুন আশার শুরু।",
+"সুখ আর শান্তি যেন তোমার জীবনের সঙ্গী হয়।",
+"নতুন বছর হোক রহস্যময়, চমকপ্রদ, আর প্রিয়জনের সাথে আনন্দের।",
+"নতুন বছরের প্রতিটি মুহূর্ত হোক প্রেমময় ও আনন্দে ভরা।",
+"নতুন বছর হোক আশার, ভালোবাসার, এবং সাফল্যের প্রতীক।",
+"নতুন বছরের প্রতিটি দিন হোক চন্দ্রময় আলোয় আলোকিত।",
+"জীবনের প্রতিটি পথে থাকুক হাসি, সুখ, আর ভালোবাসার ছোঁয়া।",
+"নতুন বছর হোক প্রিয়জনের সাথে স্মৃতিময় ও আনন্দময়।",
+"প্রতিটি সকাল হোক নতুন সম্ভাবনার সূচনা, প্রতিটি রাত হোক শান্তির বার্তা।",
+"সুখ, ভালোবাসা, আর হাসি যেন তোমার জীবনের অঙ্গ হয়ে যায়।",
+"নতুন বছর হোক চমকপ্রদ, সৃজনশীল, আর প্রেমময়।",
+"জীবনের প্রতিটি মুহূর্ত হোক রহস্যময় ও আনন্দময়।",
+"নতুন বছর হোক স্বপ্ন পূরণের, ভালোবাসার, আর আশার উৎস।",
+"প্রতিটি দিন হোক চন্দ্রময় আলোয় আলোকিত।",
+"নতুন বছরের প্রতিটি মুহূর্ত হোক আনন্দ ও প্রেমে ভরা।",
+"জীবন হোক সুখময়, মন হোক শান্তিময়, নতুন বছর হোক আশাব্যঞ্জক।",
+"নতুন বছর হোক প্রেম, স্নেহ, শান্তি, এবং আনন্দের এক মহাসমারোহ।"
+];
+
+let finalBg = DEFAULT_BG;
+
+// GENERATE
+function generateCard() {
+  let name = document.getElementById("uname").value.trim();
+  let file = document.getElementById("userImg").files[0];
+  
+  if (!name) {
+    document.getElementById("output").innerHTML = "<p class='text-danger'>নাম লিখো!</p>";
+    return;
+  }
+
+  let randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+
+  if (file) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      finalBg = e.target.result;
+      showCard(name, randomWish);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    finalBg = DEFAULT_BG;
+    showCard(name, randomWish);
+  }
+}
+
+function showCard(name, wish) {
+  document.getElementById("output").innerHTML = `
+    <div id="generatedCard" style="background:url('${finalBg}') center/cover no-repeat;">
+      <div id="overlay-bg"></div>
+      <div id="cardContent">
+        <h3>💐 Happy New Year 2026 💝</h3>
+        <p>Dear <strong>${name}</strong>,</p>
+        <p>${wish}</p>
+        <p class="fw-bold">— Mominul Basar</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("downloadBtn").classList.remove("d-none");
+}
+
+// DOWNLOAD
+function downloadCard() {
+  let card = document.getElementById("generatedCard");
+
+  html2canvas(card, {
+    useCORS: true,
+    allowTaint: true
+  }).then(canvas => {
+    let link = document.createElement("a");
+    link.download = "new_year_greeting.jpg";
+    link.href = canvas.toDataURL("image/jpeg");
+    link.click();
+  });
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>AOS.init();</script>
+
+</body>
+</html>
